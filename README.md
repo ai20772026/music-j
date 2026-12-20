@@ -10,7 +10,7 @@ Coda-02 与 Coda-11 的根页面结构已经不同：Coda-11 当前是「推荐�
 
 ## 构建
 
-本地构建需要 macOS、Xcode Command Line Tools、Theos、ldid、dpkg 和 fakeroot。GitHub Actions 会从 Theos 官方仓库安装 Theos，并链接 runner 中的 iOS SDK：
+本地构建需要 macOS、Xcode Command Line Tools、Theos、ldid 和 xz。GitHub Actions 会从 Theos 官方仓库安装 Theos，并链接 runner 中的 iOS SDK。CI 不安装 Homebrew fakeroot：Theos 自带的 `dm.pl` 在无 fakeroot 模式下会直接写入 root 所有权，避免 arm64e 打包阶段与 Homebrew 注入库架构冲突。
 
 ```sh
 make clean package FINALPACKAGE=1
