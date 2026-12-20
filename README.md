@@ -1,6 +1,6 @@
 # Coda Fluid Pages (越狱版)
 
-本目录是独立于 Coda-11 应用项目的 Theos/Logos 工程，不使用 Coda-11 的 PluginSDK。它在 Coda 主窗口内容背后绘制低对比度的流体渐变和缓慢漂移色云；在 iOS 26 的 iPhone 原生标签栏上方增加 Coda-02 风格的五项玻璃导航。它不替换 SwiftUI 页面、不访问网络。
+本目录是独立于 Coda-11 应用项目的 Theos/Logos 工程，不使用 Coda-11 的 PluginSDK。它在 Coda 主窗口叠加低对比度、不可交互的流体渐变和缓慢漂移色云；在 iOS 26 的 iPhone 原生标签栏上方增加 Coda-02 风格的五项玻璃导航。它不替换 SwiftUI 页面、不访问网络。
 
 ## 当前适配范围
 
@@ -21,6 +21,6 @@ make clean package FINALPACKAGE=1
 - `CodaFluidPages.deb`：在越狱设备上通过 Sileo/Zebra 安装的 Debian 包。
 - `CodaFluidPages.dylib`：Theos 为 arm64/arm64e 构建的注入库。
 
-构建过滤器只匹配 Coda 正式版及 `.dev`、`.dev2` 开发版 bundle ID。安装后需在越狱环境中重启 Coda 进程；移除 tweak 后再启动 Coda 即恢复原样。
+构建过滤器只匹配 Coda 正式版及 `.dev`、`.dev2` 开发版 bundle ID。注入成功时，设备系统日志会出现 `[CodaFluidPages] injected into ...` 和 `attached fluid canvas ...`。安装后需在越狱环境中重启 Coda 进程；移除 tweak 后再启动 Coda 即恢复原样。
 
 > 此 Windows 工作区不包含 Apple iOS SDK / Theos，因此本地无法生成可安装的二进制；请使用仓库中的 GitHub Actions macOS 构建。

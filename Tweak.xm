@@ -380,7 +380,44 @@ static void CodaInstallNavigationBar(UIViewController *root) {
     [root.view bringSubviewToFront:bar];
 }
 
+static void CodaInstallOnWindow(UIWindow *window) {
+    UIViewController *root = window.rootViewController;
+    if (!root) return;
+
+    UIView *view = root.view;
+    CodaFluidCanvas *canvas = CodaFindCanvas(view);
+    if (!canvas) {
+        canvas = [[CodaFluidCanvas alloc] initWithFrame:view.bounds];
+        [view addSubview:canvas];
+        NSLog(@"[CodaFluidPages] attached fluid canvas to %@", NSStringFromClass(root.class));
+    }
+
+    // SwiftUI can paint an opaque page background, so keep the noninteractive artwork above it.
+    canvas.frame = view.bounds;
+    [view bringSubviewToFront:canvas];
+    view.backgroundColor = UIColor.clearColor;
+    CodaInstallNavigationBar(root);
+}
+
 %group CodaFluidPages
+
+%hook UIWindow
+
+- (void)setRootViewController:(UIViewController *)rootViewController {
+    %orig;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        CodaInstallOnWindow(self);
+    });
+}
+
+- (void)makeKeyAndVisible {
+    %orig;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        CodaInstallOnWindow(self);
+    });
+}
+
+%end
 
 %hook UIViewController
 
@@ -389,16 +426,7 @@ static void CodaInstallNavigationBar(UIViewController *root) {
 
     UIWindow *window = self.view.window;
     if (!window || window.rootViewController != self) return;
-
-    CodaFluidCanvas *canvas = CodaFindCanvas(self.view);
-    if (!canvas) {
-        canvas = [[CodaFluidCanvas alloc] initWithFrame:self.view.bounds];
-        [self.view insertSubview:canvas atIndex:0];
-    }
-    canvas.frame = self.view.bounds;
-    [self.view sendSubviewToBack:canvas];
-    self.view.backgroundColor = UIColor.clearColor;
-    CodaInstallNavigationBar(self);
+    CodaInstallOnWindow(window);
 }
 
 %end
@@ -434,6 +462,7 @@ static void CodaInstallNavigationBar(UIViewController *root) {
         if ([bundleID isEqualToString:@"wow.caicai.coda"]
             || [bundleID isEqualToString:@"wow.caicai.coda.dev"]
             || [bundleID isEqualToString:@"wow.caicai.coda.dev2"]) {
+            NSLog(@"[CodaFluidPages] injected into %@", bundleID);
             %init(CodaFluidPages);
         }
     }
