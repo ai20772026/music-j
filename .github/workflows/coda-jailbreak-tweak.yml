@@ -1,0 +1,42 @@
+name: Build jailbreak tweak
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Theos
+        uses: theos/setup-theos@v1
+
+      - name: Build rootless package
+        env:
+          THEOS_PACKAGE_SCHEME: rootless
+        run: make clean package FINALPACKAGE=1
+
+      - name: Collect Debian package and dylib
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/coda-fluid-pages"
+          cp packages/*.deb "$RUNNER_TEMP/coda-fluid-pages/CodaFluidPages.deb"
+          dylib="$(find .theos/obj -type f -name CodaFluidPages.dylib -print -quit)"
+          test -n "$dylib"
+          cp "$dylib" "$RUNNER_TEMP/coda-fluid-pages/CodaFluidPages.dylib"
+          shasum -a 256 "$RUNNER_TEMP/coda-fluid-pages/"*
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodaFluidPages-rootless
+          path: ${{ runner.temp }}/coda-fluid-pages/*
+          if-no-files-found: error
+          retention-days: 30

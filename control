@@ -1,0 +1,9 @@
+Package: com.wowcaicai.coda-fluid-pages
+Name: Coda Fluid Pages
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Soft flowing page backgrounds for Coda.
+Maintainer: Coda
+Author: Coda
+Section: Tweaks
+Depends: firmware (>= 16.0), mobilesubstrate
