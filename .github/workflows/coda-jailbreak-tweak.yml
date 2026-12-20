@@ -15,8 +15,17 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up Theos
-        uses: theos/setup-theos@v1
+      - name: Install Theos and iOS build dependencies
+        run: |
+          set -euo pipefail
+          brew install dpkg fakeroot ldid
+          git clone --depth 1 --recurse-submodules https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+          echo "$HOME/theos/bin" >> "$GITHUB_PATH"
+          sdk_path="$(xcrun --sdk iphoneos --show-sdk-path)"
+          sdk_name="$(basename "$sdk_path")"
+          mkdir -p "$HOME/theos/sdks"
+          ln -s "$sdk_path" "$HOME/theos/sdks/$sdk_name"
 
       - name: Build rootless package
         env:
