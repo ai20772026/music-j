@@ -346,7 +346,7 @@ static CodaNavigationBar *CodaFindNavigationBar(UIView *view) {
 static UITabBarController *CodaFindTabBarController(UIViewController *controller) {
     if (!controller) return nil;
     if ([controller isKindOfClass:UITabBarController.class]) return (UITabBarController *)controller;
-    for (UIViewController *child in controller.children) {
+    for (UIViewController *child in controller.childViewControllers) {
         UITabBarController *tabs = CodaFindTabBarController(child);
         if (tabs) return tabs;
     }
